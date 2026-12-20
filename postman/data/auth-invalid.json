@@ -1,0 +1,8 @@
+[
+  {"id": "TC-AUTH-02", "name": "Login with wrong password", "fnd": "FND-01", "authBody": "{\"username\":\"admin\",\"password\":\"wrong\"}"},
+  {"id": "TC-AUTH-03", "name": "Login with wrong username", "fnd": "FND-01", "authBody": "{\"username\":\"nobody\",\"password\":\"password123\"}"},
+  {"id": "TC-AUTH-04", "name": "Login with empty JSON object", "fnd": "FND-01", "authBody": "{}"},
+  {"id": "TC-AUTH-05", "name": "Password is case sensitive", "fnd": "FND-01", "authBody": "{\"username\":\"admin\",\"password\":\"Password123\"}"},
+  {"id": "TC-AUTH-06", "name": "Username is case sensitive", "fnd": "FND-01", "authBody": "{\"username\":\"Admin\",\"password\":\"password123\"}"},
+  {"id": "TC-AUTH-07", "name": "Login with empty password", "fnd": "FND-01", "authBody": "{\"username\":\"admin\",\"password\":\"\"}"}
+]

@@ -7,223 +7,1293 @@
   },
   "item": [
     {
-      "name": "GET /ping",
-      "event": [
+      "name": "Ping",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test(\"GET /ping returns 201 Created\", function ()\r",
-              "{ pm.response.to.have.status(201); });"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/ping",
-          "host": [
-            "{{baseUrl}}"
+          "name": "GET /ping",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"GET /ping returns 201 Created\", function ()\r",
+                  "{ pm.response.to.have.status(201); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
           ],
-          "path": [
-            "ping"
-          ]
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "POST /auth",
-      "event": [
+      "name": "Auth",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.environment.set(\"token\", pm.response.json().token);\r",
-              "pm.test(\"POST /auth returns 200 OK\", function () { pm.response.to.have.status(200); });\r",
-              "pm.test(\"POST /auth returns a token\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty; });"
-            ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"password123\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "name": "POST /auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.environment.set(\"token\", pm.response.json().token);\r",
+                  "pm.test(\"POST /auth returns 200 OK\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"POST /auth returns a token\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty; });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/auth",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "auth"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"password123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "POST /booking",
-      "event": [
+      "name": "Auth - invalid credentials",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.environment.set(\"bookingId\", pm.response.json().bookingid);"
+          "name": "POST /auth (invalid credentials)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "const d = pm.iterationData;\r",
+                  "knownIssue(d.get(\"fnd\"), d.get(\"id\") + \" \" + d.get(\"name\"), function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(401);\r",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"token\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{authBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create booking",
+      "item": [
+        {
+          "name": "POST /booking - valid body (TC-CREATE-01)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-CREATE-01 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-CREATE-01 response has bookingid and booking equal to the input\", function () {\r",
+                  "  const r = pm.response.json();\r",
+                  "  pm.expect(r.bookingid).to.be.a(\"number\");\r",
+                  "  pm.expect(r.booking.firstname).to.equal(pm.variables.get(\"firstname\"));\r",
+                  "  pm.expect(r.booking.lastname).to.equal(pm.variables.get(\"lastname\"));\r",
+                  "  pm.expect(r.booking.totalprice).to.equal(Number(pm.variables.get(\"totalprice\")));\r",
+                  "  pm.expect(r.booking.depositpaid).to.equal(true);\r",
+                  "  pm.expect(r.booking.bookingdates).to.eql({ checkin: \"2027-01-10\", checkout: \"2027-01-12\" });\r",
+                  "  pm.expect(r.booking.additionalneeds).to.equal(\"Breakfast\");\r",
+                  "});\r",
+                  "pm.environment.set(\"bookingId\", pm.response.json().bookingid);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"firstname\", pm.variables.replaceIn(\"{{$randomFirstName}}\"));\r",
+                  "pm.variables.set(\"lastname\", pm.variables.replaceIn(\"{{$randomLastName}}\"));\r",
+                  "pm.variables.set(\"totalprice\", pm.variables.replaceIn(\"{{$randomInt}}\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{firstname}}\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": {{totalprice}},\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /booking - without additionalneeds (TC-CREATE-02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-CREATE-02 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-CREATE-02 booking is created without additionalneeds\", function () {\r",
+                  "  const r = pm.response.json();\r",
+                  "  pm.expect(r.bookingid).to.be.a(\"number\");\r",
+                  "  pm.expect(r.booking.firstname).to.equal(pm.variables.get(\"firstname\"));\r",
+                  "  pm.expect(r.booking.lastname).to.equal(pm.variables.get(\"lastname\"));\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"firstname\", pm.variables.replaceIn(\"{{$randomFirstName}}\"));\r",
+                  "pm.variables.set(\"lastname\", pm.variables.replaceIn(\"{{$randomLastName}}\"));\r",
+                  "pm.variables.set(\"totalprice\", pm.variables.replaceIn(\"{{$randomInt}}\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{firstname}}\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": {{totalprice}},\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /booking - same body twice (TC-CREATE-03)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const firstId = pm.response.json().bookingid;\r",
+                  "pm.test(\"TC-CREATE-03 first request returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.sendRequest({\r",
+                  "  url: pm.variables.get(\"baseUrl\") + \"/booking\",\r",
+                  "  method: \"POST\",\r",
+                  "  header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" },\r",
+                  "  body: { mode: \"raw\", raw: pm.request.body.toString() }\r",
+                  "}, function (err, res) {\r",
+                  "  pm.test(\"TC-CREATE-03 second request returns 200\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); });\r",
+                  "  pm.test(\"TC-CREATE-03 two different bookingid values\", function () {\r",
+                  "    pm.expect(res.json().bookingid).to.be.a(\"number\");\r",
+                  "    pm.expect(res.json().bookingid).to.not.equal(firstId);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"firstname\", pm.variables.replaceIn(\"{{$randomFirstName}}\"));\r",
+                  "pm.variables.set(\"lastname\", pm.variables.replaceIn(\"{{$randomLastName}}\"));\r",
+                  "pm.variables.set(\"totalprice\", pm.variables.replaceIn(\"{{$randomInt}}\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{firstname}}\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": {{totalprice}},\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST /booking - wrong Content-Type (TC-CREATE-18)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-09\", \"TC-CREATE-18 wrong Content-Type returns 415\", function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(415);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"firstname\", pm.variables.replaceIn(\"{{$randomFirstName}}\"));\r",
+                  "pm.variables.set(\"lastname\", pm.variables.replaceIn(\"{{$randomLastName}}\"));\r",
+                  "pm.variables.set(\"totalprice\", pm.variables.replaceIn(\"{{$randomInt}}\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "content-type": true
+            }
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain",
+                "type": "text"
+              }
             ],
-            "type": "text/javascript",
-            "packages": {},
-            "requests": {}
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 150,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{firstname}}\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": {{totalprice}},\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
             }
-          }
+          },
+          "response": []
         },
-        "url": {
-          "raw": "{{baseUrl}}/booking",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "booking"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "GET /booking/{id}",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/booking/{{bookingId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "booking",
-            "{{bookingId}}"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "PUT /booking/{id}",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Cookie",
-            "value": "token={{token}}",
-            "type": "text"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+        {
+          "name": "POST /booking - no Content-Type (TC-CREATE-19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-09\", \"TC-CREATE-19 no Content-Type returns 415\", function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(415);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.variables.set(\"firstname\", pm.variables.replaceIn(\"{{$randomFirstName}}\"));\r",
+                  "pm.variables.set(\"lastname\", pm.variables.replaceIn(\"{{$randomLastName}}\"));\r",
+                  "pm.variables.set(\"totalprice\", pm.variables.replaceIn(\"{{$randomInt}}\"));"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
             }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/booking/{{bookingId}}",
-          "host": [
-            "{{baseUrl}}"
           ],
-          "path": [
-            "booking",
-            "{{bookingId}}"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "PATCH /booking/{id}",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Cookie",
-            "value": "token={{token}}",
-            "type": "text"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\r\n  \"firstname\": \"Patched\"\r\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "protocolProfileBehavior": {
+            "disabledSystemHeaders": {
+              "content-type": true
             }
-          }
-        },
-        "url": {
-          "raw": "{{baseUrl}}/booking/{{bookingId}}",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "booking",
-            "{{bookingId}}"
-          ]
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"{{firstname}}\",\r\n  \"lastname\": \"{{lastname}}\",\r\n  \"totalprice\": {{totalprice}},\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "DELETE /booking/{id}",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Cookie",
-            "value": "token={{token}}",
-            "type": "text"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/booking/{{bookingId}}",
-          "host": [
-            "{{baseUrl}}"
+      "name": "Create booking - body variations",
+      "item": [
+        {
+          "name": "POST /booking (body variations)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "const d = pm.iterationData;\r",
+                  "const title = d.get(\"id\") + \" \" + d.get(\"name\");\r",
+                  "const check = function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(Number(d.get(\"expectedStatus\")));\r",
+                  "  if (d.get(\"field\")) {\r",
+                  "    pm.expect(pm.response.json().booking[d.get(\"field\")]).to.equal(d.get(\"expected\"));\r",
+                  "  }\r",
+                  "};\r",
+                  "if (d.get(\"fnd\")) { knownIssue(d.get(\"fnd\"), title, check); } else { pm.test(title, check); }   "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
           ],
-          "path": [
-            "booking",
-            "{{bookingId}}"
-          ]
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
         }
-      },
-      "response": []
+      ]
+    },
+    {
+      "name": "Get booking by ID",
+      "item": [
+        {
+          "name": "GET /booking/{id} - existing booking (TC-GET-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const body = { firstname: \"Get\", lastname: \"Smoke\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" };\r",
+                  "pm.variables.set(\"expectedBody\", JSON.stringify(body));\r",
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify(body) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"getBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const expected = JSON.parse(pm.variables.get(\"expectedBody\"));\r",
+                  "const first = pm.response.json();\r",
+                  "pm.test(\"TC-GET-01 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-GET-01 body equals the created data\", function () { pm.expect(first).to.eql(expected); });\r",
+                  "pm.sendRequest({ url: pm.request.url.toString(), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-GET-01 second response is identical to the first\", function () { pm.expect(err).to.equal(null); pm.expect(res.json()).to.eql(first); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{getBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{getBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking/{id} - field data types (TC-GET-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const body = { firstname: \"Get\", lastname: \"Smoke\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" };\r",
+                  "pm.variables.set(\"expectedBody\", JSON.stringify(body));\r",
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify(body) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"getBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const r = pm.response.json();\r",
+                  "pm.test(\"TC-GET-02 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-GET-02 field data types are correct\", function () {\r",
+                  "  pm.expect(r.firstname).to.be.a(\"string\");\r",
+                  "  pm.expect(r.lastname).to.be.a(\"string\");\r",
+                  "  pm.expect(r.totalprice).to.be.a(\"number\");\r",
+                  "  pm.expect(r.depositpaid).to.be.a(\"boolean\");\r",
+                  "  pm.expect(r.bookingdates.checkin).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "  pm.expect(r.bookingdates.checkout).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{getBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{getBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking/{id} - non-existent ID (TC-GET-03)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-GET-03 returns 404\", function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking/{id} - non-numeric ID (TC-GET-04)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-GET-04 returns 404\", function () { pm.response.to.have.status(404); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Search bookings",
+      "item": [
+        {
+          "name": "GET /booking - list all IDs (TC-SEARCH-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" }) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"searchBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();\r",
+                  "const id = pm.variables.get(\"searchBookingId\");\r",
+                  "pm.test(\"TC-SEARCH-01 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-01 returns an array of objects with a numeric bookingid\", function () {\r",
+                  "  pm.expect(list).to.be.an(\"array\");\r",
+                  "  list.forEach(function (x) { pm.expect(x.bookingid).to.be.a(\"number\"); });\r",
+                  "});\r",
+                  "pm.test(\"TC-SEARCH-01 list includes the new booking\", function () {\r",
+                  "  pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - filter by firstname (TC-SEARCH-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" }) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"searchBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();\r",
+                  "const id = pm.variables.get(\"searchBookingId\");\r",
+                  "pm.test(\"TC-SEARCH-02 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-02 result includes the new booking\", function () {\r",
+                  "  pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=Test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "Test"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - filter by lastname (TC-SEARCH-03)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" }) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"searchBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();\r",
+                  "const id = pm.variables.get(\"searchBookingId\");\r",
+                  "pm.test(\"TC-SEARCH-03 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-03 result includes the new booking\", function () {\r",
+                  "  pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?lastname=Guest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "lastname",
+                  "value": "Guest"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - filter by firstname and lastname (TC-SEARCH-04)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"Accept\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 100, depositpaid: true, bookingdates: { checkin: \"2027-01-10\", checkout: \"2027-01-12\" }, additionalneeds: \"Breakfast\" }) } }, function (err, res) {\r",
+                  "  pm.variables.set(\"searchBookingId\", res.json().bookingid);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();\r",
+                  "const id = pm.variables.get(\"searchBookingId\");\r",
+                  "pm.test(\"TC-SEARCH-04 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-04 result includes the new booking\", function () {\r",
+                  "  pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=Test&lastname=Guest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "Test"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Guest"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - filter by dates (TC-SEARCH-05)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();\r",
+                  "pm.test(\"TC-SEARCH-05 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-05 returns an array of objects with a numeric bookingid\", function () {\r",
+                  "  pm.expect(list).to.be.an(\"array\");\r",
+                  "  list.forEach(function (x) { pm.expect(x.bookingid).to.be.a(\"number\"); });\r",
+                  "});\r",
+                  "list.slice(0, 5).forEach(function (x) {\r",
+                  "  pm.sendRequest({ url: pm.variables.get(\"baseUrl\") + \"/booking/\" + x.bookingid, method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "    pm.test(\"TC-SEARCH-05 booking \" + x.bookingid + \" dates satisfy the filter\", function () {\r",
+                  "      const d = res.json().bookingdates;\r",
+                  "      pm.expect(d.checkin >= \"2026-12-31\").to.equal(true);\r",
+                  "      pm.expect(d.checkout <= \"2027-12-31\").to.equal(true);\r",
+                  "    });\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?checkin=2026-12-31&checkout=2027-12-31",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "checkin",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "checkout",
+                  "value": "2027-12-31"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - filter matches nothing (TC-SEARCH-06)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-SEARCH-06 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-06 returns an empty array\", function () { pm.expect(pm.response.json()).to.eql([]); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?firstname=Nobody",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "Nobody"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - check-in after check-out (TC-SEARCH-08)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-SEARCH-08 returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-SEARCH-08 returns an empty array\", function () { pm.expect(pm.response.json()).to.eql([]); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?checkin=2027-12-31&checkout=2026-12-01",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "checkin",
+                  "value": "2027-12-31"
+                },
+                {
+                  "key": "checkout",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /booking - invalid date (TC-SEARCH-07)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-05\", \"TC-SEARCH-07 invalid checkin returns 400\", function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(400);\r",
+                  "}); "
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/booking?checkin=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ],
+              "query": [
+                {
+                  "key": "checkin",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update booking",
+      "item": [
+        {
+          "name": "PUT /booking/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Partial update booking",
+      "item": [
+        {
+          "name": "PATCH /booking/{id}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Patched\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Delete booking",
+      "item": [
+        {
+          "name": "DELETE /booking/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "pm.collectionVariables.set(\"knownIssue\", (function (fnd, name, check) {\r",
+          "  try { check(); } catch (e) {\r",
+          "    pm.test.skip(\"[Known issue \" + fnd + \"] \" + name + \" | \" + e.message);\r",
+          "    return;\r",
+          "  }\r",
+          "  pm.test(\"[Known issue \" + fnd + \"] \" + name + \" | PASSED UNEXPECTEDLY, remove the wrapper\", function () {\r",
+          "    throw new Error(\"Known issue \" + fnd + \" no longer reproduces\");\r",
+          "  });\r",
+          "}).toString());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "knownIssue",
+      "value": ""
     }
   ]
 }
