@@ -1,0 +1,136 @@
+name: API tests (Newman)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v5
+
+      - name: Check out Restful-Booker (pinned commit)
+        uses: actions/checkout@v5
+        with:
+          repository: mwinteringham/restful-booker
+          ref: 619d03162c050baae7d22fdcf983a22f9da6faed
+          path: restful-booker
+
+      - name: Start Restful-Booker with Docker
+        run: |
+          docker compose -f restful-booker/docker-compose.yml up -d --build
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3001/ping > /dev/null; then
+              echo "Restful-Booker is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker compose -f restful-booker/docker-compose.yml logs
+          exit 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Install Newman and the HTML reporter
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Run requests
+        run: |
+          mkdir -p report
+          newman run postman/Restful-Booker.postman_collection.json \
+            -e postman/Restful-Booker-local.postman_environment.json \
+            --folder "Ping" --folder "Auth" --folder "Create booking" \
+            --folder "Get booking by ID" --folder "Search bookings" \
+            --folder "Update booking" --folder "Partial update booking" \
+            --folder "Delete booking" \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report/requests.html \
+            --reporter-htmlextra-title "Requests"
+
+      - name: Run Auth - invalid credentials (data-driven)
+        if: ${{ !cancelled() }}
+        run: |
+          newman run postman/Restful-Booker.postman_collection.json \
+            -e postman/Restful-Booker-local.postman_environment.json \
+            --folder "Auth - invalid credentials" \
+            -d postman/data/auth-invalid.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report/auth-invalid.html \
+            --reporter-htmlextra-title "Auth - invalid credentials"
+
+      - name: Run Create booking - body variations (data-driven)
+        if: ${{ !cancelled() }}
+        run: |
+          newman run postman/Restful-Booker.postman_collection.json \
+            -e postman/Restful-Booker-local.postman_environment.json \
+            --folder "Create booking - body variations" \
+            -d postman/data/create-body-cases.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report/create-body-variations.html \
+            --reporter-htmlextra-title "Create booking - body variations"
+
+      - name: Run Update booking - body variations (data-driven)
+        if: ${{ !cancelled() }}
+        run: |
+          newman run postman/Restful-Booker.postman_collection.json \
+            -e postman/Restful-Booker-local.postman_environment.json \
+            --folder "Update booking - body variations" \
+            -d postman/data/put-body-cases.json \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export report/update-body-variations.html \
+            --reporter-htmlextra-title "Update booking - body variations"
+
+      - name: Build report index page
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p report
+          cat > report/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head><meta charset="utf-8"><title>Restful-Booker API test report</title></head>
+          <body>
+            <h1>Restful-Booker API test report</h1>
+            <p>Newman runs against Restful-Booker (local Docker, pinned commit 619d031).
+            Known issues show as <em>skipped</em> tests tagged <code>[Known issue FND-xx]</code>.</p>
+            <ul>
+              <li><a href="requests.html">Requests (all endpoints)</a></li>
+              <li><a href="auth-invalid.html">Auth - invalid credentials (data-driven)</a></li>
+              <li><a href="create-body-variations.html">Create booking - body variations (data-driven)</a></li>
+              <li><a href="update-body-variations.html">Update booking - body variations (data-driven)</a></li>
+            </ul>
+          </body>
+          </html>
+          HTML
+
+      - name: Upload report for GitHub Pages
+        if: ${{ !cancelled() }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: report
+
+  deploy:
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
