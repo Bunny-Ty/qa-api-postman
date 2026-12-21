@@ -1,0 +1,30 @@
+[
+  {
+    "id": "TC-PUT-05",
+    "name": "Missing firstname",
+    "fnd": "",
+    "expectedStatus": 400,
+    "body": "{\"lastname\":\"Guest\",\"totalprice\":200,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-12\"}}"
+  },
+  {
+    "id": "TC-PUT-06",
+    "name": "Negative totalprice",
+    "fnd": "FND-04",
+    "expectedStatus": 400,
+    "body": "{\"firstname\":\"Updated\",\"lastname\":\"Guest\",\"totalprice\":-100,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-12\"}}"
+  },
+  {
+    "id": "TC-PUT-07",
+    "name": "totalprice is text",
+    "fnd": "FND-06",
+    "expectedStatus": 400,
+    "body": "{\"firstname\":\"Updated\",\"lastname\":\"Guest\",\"totalprice\":\"abc\",\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-01-10\",\"checkout\":\"2027-01-12\"}}"
+  },
+  {
+    "id": "TC-PUT-08",
+    "name": "Check-out before check-in",
+    "fnd": "FND-02",
+    "expectedStatus": 400,
+    "body": "{\"firstname\":\"Updated\",\"lastname\":\"Guest\",\"totalprice\":200,\"depositpaid\":true,\"bookingdates\":{\"checkin\":\"2027-12-31\",\"checkout\":\"2026-12-31\"}}"
+  }
+]

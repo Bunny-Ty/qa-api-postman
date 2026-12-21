@@ -1156,13 +1156,49 @@
       "name": "Update booking",
       "item": [
         {
-          "name": "PUT /booking/{id}",
+          "name": "PUT /booking/{id} - valid update with token (TC-PUT-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PUT-01 valid update returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-PUT-01 response equals the sent data\", function () { pm.expect(pm.response.json()).to.eql(JSON.parse(pm.request.body.toString())); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"putBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PUT-01 GET afterwards shows the new data\", function () { pm.expect(err).to.equal(null); pm.expect(res.json()).to.eql(JSON.parse(pm.request.body.toString())); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [
               {
                 "key": "Cookie",
-                "value": "token={{token}}",
+                "value": "token={{putToken}}",
                 "type": "text"
               }
             ],
@@ -1176,13 +1212,370 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "raw": "{{baseUrl}}/booking/{{putBookingId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "booking",
-                "{{bookingId}}"
+                "{{putBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /booking/{id} - valid update with Basic auth (TC-PUT-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PUT-02 update with Basic auth returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-PUT-02 response equals the sent data\", function () { pm.expect(pm.response.json()).to.eql(JSON.parse(pm.request.body.toString())); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"putBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PUT-02 GET afterwards shows the new data\", function () { pm.expect(err).to.equal(null); pm.expect(res.json()).to.eql(JSON.parse(pm.request.body.toString())); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{putToken}}",
+                "type": "text",
+                "disabled": true
+              },
+              {
+                "key": "Authorization",
+                "value": "Basic YWRtaW46cGFzc3dvcmQxMjM=",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{putBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{putBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /booking/{id} - update without token (TC-PUT-03)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PUT-03 update without a token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"putBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PUT-03 booking is unchanged\", function () { pm.expect(err).to.equal(null); pm.expect(res.json().totalprice).to.equal(150); pm.expect(res.json().bookingdates.checkin).to.equal(\"2026-12-31\"); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{putToken}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{putBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{putBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /booking/{id} - update with invalid token (TC-PUT-04)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PUT-04 update with an invalid token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"putBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PUT-04 booking is unchanged\", function () { pm.expect(err).to.equal(null); pm.expect(res.json().totalprice).to.equal(150); pm.expect(res.json().bookingdates.checkin).to.equal(\"2026-12-31\"); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=invalid",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{putBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{putBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /booking/{id} - update a booking that does not exist (TC-PUT-09)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-10\", \"TC-PUT-09 update a booking that does not exist returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{putToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Test\",\r\n  \"lastname\": \"Guest\",\r\n  \"totalprice\": 200,\r\n  \"depositpaid\": true,\r\n  \"bookingdates\": {\r\n    \"checkin\": \"2027-01-10\",\r\n    \"checkout\": \"2027-01-12\"\r\n  },\r\n  \"additionalneeds\": \"Breakfast\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Update booking - body variations",
+      "item": [
+        {
+          "name": "PUT /booking/{id} (body variations)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"putToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"putBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "const d = pm.iterationData;\r",
+                  "const title = d.get(\"id\") + \" \" + d.get(\"name\");\r",
+                  "const check = function () { pm.expect(pm.response.code).to.equal(Number(d.get(\"expectedStatus\"))); };\r",
+                  "if (d.get(\"fnd\")) { knownIssue(d.get(\"fnd\"), title, check); } else {\r",
+                  "  pm.test(title, check);\r",
+                  "  pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"putBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "    pm.test(title + \" - booking is unchanged\", function () { pm.expect(err).to.equal(null); pm.expect(res.json().firstname).to.equal(\"Test\"); pm.expect(res.json().totalprice).to.equal(150); });\r",
+                  "  });\r",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{putToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{body}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{putBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{putBookingId}}"
               ]
             }
           },
@@ -1194,13 +1587,50 @@
       "name": "Partial update booking",
       "item": [
         {
-          "name": "PATCH /booking/{id}",
+          "name": "PATCH /booking/{id} - change one field (TC-PATCH-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const expected = { firstname: \"Patched\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" };\r",
+                  "pm.test(\"TC-PATCH-01 partial update returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-PATCH-01 response changes only firstname\", function () { pm.expect(pm.response.json()).to.eql(expected); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"patchBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PATCH-01 GET afterwards shows only firstname changed\", function () { pm.expect(err).to.equal(null); pm.expect(res.json()).to.eql(expected); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
             "header": [
               {
                 "key": "Cookie",
-                "value": "token={{token}}",
+                "value": "token={{patchToken}}",
                 "type": "text"
               }
             ],
@@ -1214,13 +1644,421 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "booking",
-                "{{bookingId}}"
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - change several fields (TC-PATCH-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const expected = { firstname: \"Patched\", lastname: \"Guest\", totalprice: 300, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" };\r",
+                  "pm.test(\"TC-PATCH-02 partial update returns 200\", function () { pm.response.to.have.status(200); });\r",
+                  "pm.test(\"TC-PATCH-02 response changes firstname and totalprice only\", function () { pm.expect(pm.response.json()).to.eql(expected); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"patchBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PATCH-02 GET afterwards shows both fields changed\", function () { pm.expect(err).to.equal(null); pm.expect(res.json()).to.eql(expected); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{patchToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"firstname\":\"Patched\",\r\n    \"totalprice\":300\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - change only checkin (TC-PATCH-03)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-11\", \"TC-PATCH-03 change only checkin keeps checkout\", function () {\r",
+                  "  pm.expect(pm.response.code).to.equal(200);\r",
+                  "  pm.expect(pm.response.json().bookingdates).to.eql({ checkin: \"2026-11-01\", checkout: \"2027-12-31\" });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{patchToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"bookingdates\":\r\n    {\r\n        \"checkin\":\"2026-11-01\"\r\n    }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - update without token (TC-PATCH-04)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PATCH-04 partial update without a token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"patchBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PATCH-04 booking is unchanged\", function () { pm.expect(err).to.equal(null); pm.expect(res.json().firstname).to.equal(\"Test\"); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{patchToken}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Patched\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - update with invalid token (TC-PATCH-05)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-PATCH-05 partial update with an invalid token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"patchBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-PATCH-05 booking is unchanged\", function () { pm.expect(err).to.equal(null); pm.expect(res.json().firstname).to.equal(\"Test\"); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=invalid",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Patched\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - negative totalprice (TC-PATCH-06)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-04\", \"TC-PATCH-06 negative totalprice returns 400\", function () { pm.expect(pm.response.code).to.equal(400); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{patchToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"totalprice\":-100\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{patchBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{patchBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PATCH /booking/{id} - update a booking that does not exist (TC-PATCH-07)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"patchToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"patchBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-10\", \"TC-PATCH-07 update a booking that does not exist returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{patchToken}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"firstname\": \"Patched\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999"
               ]
             }
           },
@@ -1232,24 +2070,304 @@
       "name": "Delete booking",
       "item": [
         {
-          "name": "DELETE /booking/{id}",
+          "name": "DELETE /booking/{id} - delete with valid token (TC-DEL-01)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"delToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"delBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-DEL-01 delete with a valid token returns 201\", function () { pm.response.to.have.status(201); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"delBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-DEL-01 GET afterwards returns 404\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(404); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
             "header": [
               {
                 "key": "Cookie",
-                "value": "token={{token}}",
+                "value": "token={{delToken}}",
                 "type": "text"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "raw": "{{baseUrl}}/booking/{{delBookingId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "booking",
-                "{{bookingId}}"
+                "{{delBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /booking/{id} - delete without token (TC-DEL-02)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"delToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"delBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-DEL-02 delete without a token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"delBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-DEL-02 booking still exists\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{delToken}}",
+                "type": "text",
+                "disabled": true
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{delBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{delBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /booking/{id} - delete with invalid token (TC-DEL-03)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"delToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"delBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC-DEL-03 delete with an invalid token returns 403\", function () { pm.response.to.have.status(403); });\r",
+                  "pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/booking/\" + pm.variables.get(\"delBookingId\"), method: \"GET\", header: { \"Accept\": \"application/json\" } }, function (err, res) {\r",
+                  "  pm.test(\"TC-DEL-03 booking still exists\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token=invalid",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{delBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{delBookingId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /booking/{id} - delete a booking that does not exist (TC-DEL-04)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"delToken\", r1.json().token);\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" }) } }, function (e2, r2) {\r",
+                  "    if (e2) { throw e2; }\r",
+                  "    pm.variables.set(\"delBookingId\", r2.json().bookingid);\r",
+                  "  });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const knownIssue = eval(\"(\" + pm.collectionVariables.get(\"knownIssue\") + \")\");\r",
+                  "knownIssue(\"FND-10\", \"TC-DEL-04 delete a booking that does not exist returns 404\", function () { pm.expect(pm.response.code).to.equal(404); });"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{delToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "999999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /booking/{id} - deleting one booking keeps another (TC-DEL-05)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "const payload = JSON.stringify({ firstname: \"Test\", lastname: \"Guest\", totalprice: 150, depositpaid: true, bookingdates: { checkin: \"2026-12-31\", checkout: \"2027-12-31\" }, additionalneeds: \"Breakfast\" });\r",
+                  "const create = function (name, next) {\r",
+                  "  pm.sendRequest({ url: base + \"/booking\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: payload } }, function (e, r) {\r",
+                  "    if (e) { throw e; }\r",
+                  "    pm.variables.set(name, r.json().bookingid);\r",
+                  "    next();\r",
+                  "  });\r",
+                  "};\r",
+                  "pm.sendRequest({ url: base + \"/auth\", method: \"POST\", header: { \"Content-Type\": \"application/json\" }, body: { mode: \"raw\", raw: JSON.stringify({ username: \"admin\", password: \"password123\" }) } }, function (e1, r1) {\r",
+                  "  if (e1) { throw e1; }\r",
+                  "  pm.variables.set(\"delToken\", r1.json().token);\r",
+                  "  create(\"delBookingId\", function () { create(\"otherBookingId\", function () {}); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const base = pm.environment.get(\"baseUrl\");\r",
+                  "const get = function (id, cb) { pm.sendRequest({ url: base + \"/booking/\" + id, method: \"GET\", header: { \"Accept\": \"application/json\" } }, cb); };\r",
+                  "pm.test(\"TC-DEL-05 delete returns 201\", function () { pm.response.to.have.status(201); });\r",
+                  "get(pm.variables.get(\"delBookingId\"), function (err, res) {\r",
+                  "  pm.test(\"TC-DEL-05 the deleted booking returns 404\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(404); });\r",
+                  "});\r",
+                  "get(pm.variables.get(\"otherBookingId\"), function (err, res) {\r",
+                  "  pm.test(\"TC-DEL-05 the other booking still exists\", function () { pm.expect(err).to.equal(null); pm.expect(res.code).to.equal(200); });\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "token={{delToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{delBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{delBookingId}}"
               ]
             }
           },
