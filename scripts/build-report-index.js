@@ -23,8 +23,18 @@ function summarize(file) {
   const run = JSON.parse(fs.readFileSync(file, 'utf8')).run;
   const executions = run.executions || [];
   const result = { requests: executions.length, passed: 0, failed: 0, skipped: 0, known: [], durationMs: 0 };
+  const seen = new Set();
   for (const execution of executions) {
     for (const item of execution.assertions || []) {
+      const key = [
+        execution.cursor && execution.cursor.iteration,
+        execution.item && execution.item.name,
+        item.assertion,
+      ].join('|');
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
       if (item.skipped) {
         result.skipped += 1;
         const match = /^\[Known issue (FND-\d+)\] (.*?) \| (.*)$/.exec(item.assertion);
