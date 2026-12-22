@@ -4,7 +4,7 @@
 |---|---|
 | ID | FND-01 |
 | Component | `POST /auth` |
-| Severity | Medium |
+| Severity | Minor (proposed by the tester) |
 | Status | Open |
 | Environment | Restful-Booker, pinned commit `619d031`, Docker, `http://localhost:3001` |
 | Reproduced on | 2026-12-22 |

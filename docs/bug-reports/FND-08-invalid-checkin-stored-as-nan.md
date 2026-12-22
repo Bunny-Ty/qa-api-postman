@@ -1,10 +1,10 @@
-# FND-08: An invalid checkin date is accepted and stored as 0NaN-aN-aN
+# FND-08: An invalid checkin date is accepted and stored as NaN
 
 | Field | Value |
 |---|---|
 | ID | FND-08 |
 | Component | `POST /booking` |
-| Severity | Medium |
+| Severity | Major (proposed by the tester) |
 | Status | Open |
 | Environment | Restful-Booker, pinned commit `619d031`, Docker, `http://localhost:3001` |
 | Reproduced on | 2026-12-22 (curl) |
@@ -12,7 +12,7 @@
 
 ## Summary
 
-The API does not check that `bookingdates.checkin` is a valid date. When the value is text such as `abc`, the request is accepted and the date is saved as the broken string `0NaN-aN-aN`.
+The API does not validate the format of `checkin`. A value that is not a date is accepted and saved as the broken text `0NaN-aN-aN`.
 
 ## Steps to reproduce
 
@@ -29,7 +29,7 @@ HTTP `400 Bad Request`, because `checkin` must be a valid date. No booking shoul
 
 ## Actual result
 
-HTTP `200 OK`. A booking is created and the check-in date comes back as `0NaN-aN-aN`.
+HTTP `200 OK`. A booking is created and `checkin` comes back as `0NaN-aN-aN`.
 
 ```
 HTTP/1.1 200 OK
@@ -41,9 +41,9 @@ Content-Length: 166
 
 ## Impact
 
-A booking with a meaningless check-in date is stored without any error. Any search or report that reads this date gets a value that is not a date.
+Invalid data is stored. A booking with an unusable date can later break search by date and any client that reads the booking.
 
 ## Evidence
 
-- Newman report: TC-CREATE-13 appears as a skipped test tagged `[Known issue FND-08]`, with the message `expected 200 to equal 400`.
+- Newman report: TC-CREATE-13 appears as a skipped test tagged `[Known issue FND-08]`.
 - Test case definitions: `docs/test-cases/test-cases.md`.

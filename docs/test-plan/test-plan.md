@@ -102,18 +102,25 @@ The local environment is the reference for test results. It can be restarted and
 - Bug reports.
 - README.
  
-## 11. Early exploration results
- 
-Found on the local environment before test case design. They are confirmed again during test execution.
- 
-| ID | Observation | Expected | Proposed severity |
-| --- | --- | --- | --- |
-| FND-01 | `POST /auth` with a wrong password returns `200` with `"reason": "Bad credentials"` | `401` | Minor |
-| FND-02 | A booking with check-out before check-in is created (`200`) | `400` | Major |
-| FND-03 | Creating a booking without `firstname` returns `500` | `400` | Major |
-| FND-04 | A booking with a negative `totalprice` is created (`200`) | `400` | Major |
- 
-Passed: `PATCH /booking/{id}` without a token returns `403`.
- 
-Note: `GET /ping` and `DELETE /booking/{id}` return `201`, while creating a booking returns `200`. This is the documented behavior.
+## 11. Confirmed findings
+
+The tests were run against the local instance (commit `619d031`) on 2026-12-22. Eleven defects are confirmed and documented as bug reports in `docs/bug-reports/`. Severity follows section 8.
+
+| ID | Finding | Severity |
+|---|---|---|
+| [FND-01](../bug-reports/FND-01-auth-invalid-credentials-return-200.md) | `POST /auth` returns 200 for invalid credentials | Minor |
+| [FND-02](../bug-reports/FND-02-checkout-before-checkin-accepted.md) | Booking accepted when check-out is before check-in | Major |
+| [FND-03](../bug-reports/FND-03-create-booking-missing-field-returns-500.md) | `POST /booking` returns 500 when a required field is missing | Major |
+| [FND-04](../bug-reports/FND-04-negative-totalprice-accepted.md) | Negative `totalprice` is accepted | Major |
+| [FND-05](../bug-reports/FND-05-search-invalid-checkin-returns-500.md) | `GET /booking` returns 500 for an invalid `checkin` filter | Major |
+| [FND-06](../bug-reports/FND-06-text-totalprice-stored-as-null.md) | Text `totalprice` is accepted and stored as null | Major |
+| [FND-07](../bug-reports/FND-07-text-depositpaid-stored-as-true.md) | Text `depositpaid` is accepted and stored as true | Major |
+| [FND-08](../bug-reports/FND-08-invalid-checkin-stored-as-nan.md) | Invalid `checkin` is accepted and stored as `0NaN-aN-aN` | Major |
+| [FND-09](../bug-reports/FND-09-wrong-content-type-returns-500.md) | `POST /booking` returns 500 for a wrong or missing Content-Type | Major |
+| [FND-10](../bug-reports/FND-10-nonexistent-booking-returns-405.md) | PUT, PATCH and DELETE return 405 for a booking that does not exist | Minor |
+| [FND-11](../bug-reports/FND-11-patch-checkin-only-corrupts-checkout.md) | `PATCH` with only `checkin` corrupts `checkout` | Major |
+
+Passed: `PATCH` without a token returns 403.
+
+Note: `GET /ping` and `DELETE /booking/{id}` return `201`, while creating a booking returns `200`. This is the documented behavior, so it is not a defect.
  

@@ -94,17 +94,17 @@ To use Postman instead, import the collection and the environment from `postman/
 
 | ID | Defect | Severity |
 |---|---|---|
-| FND-01 | [`POST /auth` returns 200 for invalid credentials](docs/bug-reports/FND-01-auth-invalid-credentials-return-200.md) | Medium |
-| FND-02 | [Booking accepted when check-out is before check-in](docs/bug-reports/FND-02-checkout-before-checkin-accepted.md) | Medium |
-| FND-03 | [`POST /booking` returns 500 when a required field is missing](docs/bug-reports/FND-03-create-booking-missing-field-returns-500.md) | Medium |
-| FND-04 | [Negative `totalprice` is accepted](docs/bug-reports/FND-04-negative-totalprice-accepted.md) | Medium |
-| FND-05 | [`GET /booking` returns 500 for an invalid `checkin` filter](docs/bug-reports/FND-05-search-invalid-checkin-returns-500.md) | Medium |
-| FND-06 | [Text `totalprice` is accepted and stored as null](docs/bug-reports/FND-06-text-totalprice-stored-as-null.md) | Medium |
-| FND-07 | [Text `depositpaid` is accepted and stored as true](docs/bug-reports/FND-07-text-depositpaid-stored-as-true.md) | Medium |
-| FND-08 | [Invalid `checkin` is accepted and stored as `0NaN-aN-aN`](docs/bug-reports/FND-08-invalid-checkin-stored-as-nan.md) | Medium |
-| FND-09 | [`POST /booking` returns 500 for a wrong or missing Content-Type](docs/bug-reports/FND-09-wrong-content-type-returns-500.md) | Low |
-| FND-10 | [PUT, PATCH and DELETE return 405 for a booking that does not exist](docs/bug-reports/FND-10-nonexistent-booking-returns-405.md) | Medium |
-| FND-11 | [`PATCH` with only `checkin` corrupts `checkout`](docs/bug-reports/FND-11-patch-checkin-only-corrupts-checkout.md) | High |
+| FND-01 | [`POST /auth` returns 200 for invalid credentials](docs/bug-reports/FND-01-auth-invalid-credentials-return-200.md) | Minor |
+| FND-02 | [Booking accepted when check-out is before check-in](docs/bug-reports/FND-02-checkout-before-checkin-accepted.md) | Major |
+| FND-03 | [`POST /booking` returns 500 when a required field is missing](docs/bug-reports/FND-03-create-booking-missing-field-returns-500.md) | Major |
+| FND-04 | [Negative `totalprice` is accepted](docs/bug-reports/FND-04-negative-totalprice-accepted.md) | Major |
+| FND-05 | [`GET /booking` returns 500 for an invalid `checkin` filter](docs/bug-reports/FND-05-search-invalid-checkin-returns-500.md) | Major |
+| FND-06 | [Text `totalprice` is accepted and stored as null](docs/bug-reports/FND-06-text-totalprice-stored-as-null.md) | Major |
+| FND-07 | [Text `depositpaid` is accepted and stored as true](docs/bug-reports/FND-07-text-depositpaid-stored-as-true.md) | Major |
+| FND-08 | [Invalid `checkin` is accepted and stored as `0NaN-aN-aN`](docs/bug-reports/FND-08-invalid-checkin-stored-as-nan.md) | Major |
+| FND-09 | [`POST /booking` returns 500 for a wrong or missing Content-Type](docs/bug-reports/FND-09-wrong-content-type-returns-500.md) | Major |
+| FND-10 | [PUT, PATCH and DELETE return 405 for a booking that does not exist](docs/bug-reports/FND-10-nonexistent-booking-returns-405.md) | Minor |
+| FND-11 | [`PATCH` with only `checkin` corrupts `checkout`](docs/bug-reports/FND-11-patch-checkin-only-corrupts-checkout.md) | Major |
 
 ## Commit Convention
 

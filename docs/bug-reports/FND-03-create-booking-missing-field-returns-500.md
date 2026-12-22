@@ -4,7 +4,7 @@
 |---|---|
 | ID | FND-03 |
 | Component | `POST /booking` |
-| Severity | Medium |
+| Severity | Major (proposed by the tester) |
 | Status | Open |
 | Environment | Restful-Booker, pinned commit `619d031`, Docker, `http://localhost:3001` |
 | Reproduced on | 2026-12-22 (missing `firstname` with curl); other fields observed in the Newman run |

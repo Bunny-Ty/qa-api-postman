@@ -1,18 +1,18 @@
-# FND-09: POST /booking returns 500 for a wrong or missing Content-Type
+# FND-09: A wrong Content-Type returns 500 instead of 415
 
 | Field | Value |
 |---|---|
 | ID | FND-09 |
 | Component | `POST /booking` |
-| Severity | Low |
+| Severity | Major (proposed by the tester) |
 | Status | Open |
 | Environment | Restful-Booker, pinned commit `619d031`, Docker, `http://localhost:3001` |
-| Reproduced on | 2026-12-22 (wrong Content-Type with curl); missing Content-Type observed in the Newman run |
+| Reproduced on | 2026-12-22 (text/plain with curl); missing Content-Type observed in the Newman run |
 | Found by | TC-CREATE-18, TC-CREATE-19 (skipped as known issue FND-09 in Newman) |
 
 ## Summary
 
-When the request body is valid JSON but the `Content-Type` header is not `application/json`, or the header is missing, `POST /booking` fails with `500 Internal Server Error`. An unsupported media type is a client error and should be answered with `415 Unsupported Media Type`.
+When the request does not declare a JSON body, the server fails with `500 Internal Server Error`. An unsupported Content-Type is a client error and should be answered with `415 Unsupported Media Type`.
 
 ## Steps to reproduce
 
@@ -39,18 +39,18 @@ Content-Length: 21
 Internal Server Error
 ```
 
-## Other inputs with the same result
+## Related cases
 
-| Test case | Input | Status returned | Expected |
+| Test case | Request | Status returned | Expected |
 |---|---|---|---|
-| TC-CREATE-18 | Valid body, wrong `Content-Type` | 500 | 415 |
-| TC-CREATE-19 | Valid body, no `Content-Type` | 500 | 415 |
+| TC-CREATE-18 | `POST /booking` with `Content-Type: text/plain` | 500 | 415 |
+| TC-CREATE-19 | `POST /booking` without a Content-Type | 500 | 415 |
 
 ## Impact
 
-A client that sends the wrong header gets a server error and no hint about the real cause. Monitoring will count the request as a server fault.
+The server fails on a request that the client simply described wrongly. The client cannot tell what to fix, and monitoring will count it as a server fault.
 
 ## Evidence
 
-- Newman report: the two cases above appear as skipped tests tagged `[Known issue FND-09]`, with the message `expected 500 to equal 415`.
+- Newman report: both cases appear as skipped tests tagged `[Known issue FND-09]`, with the message `expected 500 to equal 415`.
 - Test case definitions: `docs/test-cases/test-cases.md`.
